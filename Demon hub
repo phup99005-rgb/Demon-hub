@@ -1,0 +1,75 @@
+-- Load Banana Hub trước đã nha (ví dụ bản phổ biến)
+-- loadstring(game:HttpGet("https://raw.githubusercontent.com/obiiyeuem/vthangsitink/main/BananaHub.lua"))()  -- hoặc bản khác
+
+wait(6)  -- Chờ GUI load full (tăng lên 8-10 nếu lag)
+
+local CoreGui = game:GetService("CoreGui")
+local sg = nil
+
+-- Tìm ScreenGui của Banana Hub (thường tên chứa "Banana", "Hub", "Cat", "MainUI")
+for _, gui in pairs(CoreGui:GetChildren()) do
+    if gui:IsA("ScreenGui") and (string.find(string.lower(gui.Name), "banana") or string.find(gui.Name, "Hub") or string.find(gui.Name, "Cat")) then
+        sg = gui
+        break
+    end
+end
+
+if not sg then
+    warn("Không tìm thấy GUI Banana Hub! Chạy script sau khi hub hiện ra nhé.")
+    return
+end
+
+-- Đổi tông màu: Đen nền + Đỏ accent (máu/crimson)
+local black = Color3.fromRGB(8, 8, 12)      -- Đen sâu
+local dark_red = Color3.fromRGB(180, 0, 20) -- Đỏ máu
+local light_red = Color3.fromRGB(220, 40, 60) -- Đỏ sáng cho text/button
+local gray_text = Color3.fromRGB(200, 200, 210)
+
+for _, obj in pairs(sg:GetDescendants()) do
+    -- Nền Frame/ScrollingFrame
+    if obj:IsA("Frame") or obj:IsA("ScrollingFrame") then
+        if obj.BackgroundTransparency < 1 then
+            local r, g, b = obj.BackgroundColor3.R * 255, obj.BackgroundColor3.G * 255, obj.BackgroundColor3.B * 255
+            if (r < 50 and g < 50 and b < 50) or (r > 20 and r < 60 and g > 20 and g < 60 and b > 20 and b < 60) then  -- Phát hiện màu xám/đen gốc
+                obj.BackgroundColor3 = black
+            end
+        end
+    end
+    
+    -- Viền / Stroke đỏ
+    if obj:IsA("UIStroke") or obj:IsA("UIOutline") then
+        obj.Color = dark_red
+        obj.Thickness = 1.8
+        obj.Transparency = 0.2
+    end
+    
+    -- Text/Button màu
+    if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+        if obj.TextColor3 == Color3.fromRGB(1,1,1) or obj.TextColor3 == Color3.new(1,1,1) then
+            obj.TextColor3 = light_red
+        elseif obj.TextColor3.R > 0.8 then  -- trắng gốc
+            obj.TextColor3 = gray_text
+        end
+        if obj.BackgroundColor3 and obj.BackgroundTransparency < 0.9 then
+            obj.BackgroundColor3 = dark_red
+        end
+    end
+    
+    -- ImageLabel logo (thay mặt quỷ)
+    if obj:IsA("ImageLabel") and (string.find(string.lower(obj.Name), "logo") or string.find(string.lower(obj.Name), "icon") or obj.Size.X.Offset > 80) then
+        -- Link mặt quỷ đẹp (up lên imgur hoặc discord, thay link này nếu muốn cái khác)
+        obj.Image = "https://i.imgur.com/YourDevilFaceHere.png"  -- Ví dụ: https://i.imgur.com/0XjKzLm.png (tìm "demon skull red eyes png" trên Google, up free lên imgur)
+        obj.ImageColor3 = light_red  -- tint đỏ nếu cần
+    end
+end
+
+-- Optional: Đổi màu toggle/on button thành đỏ
+for _, toggle in pairs(sg:GetDescendants()) do
+    if toggle.Name == "Toggle" or toggle.Name == "Indicator" or toggle.Name:find("On") then
+        if toggle:IsA("Frame") then
+            toggle.BackgroundColor3 = dark_red
+        end
+    end
+end
+
+print("Đã custom theme ĐEN ĐỎ + Logo Quỷ cho Banana Hub! Chức năng giữ nguyên 100%.")
